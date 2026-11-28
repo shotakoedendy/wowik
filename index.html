@@ -8,9 +8,9 @@
 <meta http-equiv="Expires" content="0">
 <title>ВОВИК — Кассетам своё место!</title>
 <meta name="description" content="Хуторская головоломка: спасай кассеты, раскрывай секреты и собирай архив. Игра для клавиатуры в браузере.">
-<meta name="vovik-version" content="1.0.18">
+<meta name="vovik-version" content="1.0.19">
 <meta name="vovik-records-url" content="">
-<meta name="vovik-build" content="aa1fabed65cc4c57aae8e07a40d247ac1e2fbe3a4ecb0deb1f70c09221f302df">
+<meta name="vovik-build" content="0354c6f36eae41ac0242bb2bfbcdddf46fff68f58cbc42cd3c303fe6989a6a53">
 <meta name="vovik-loader" content="2">
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102022;color:#eee;font:16px sans-serif}
@@ -38,7 +38,7 @@ const status = document.getElementById('status');
 const splash = document.getElementById('splash');
 
 // Filled by package_web.py from the exact exported files. No extra manifest.
-const assetHashes = {"index.apple-touch-icon.png":"sha256-LqWK+xn55zaB/CYpuKtXTsI8pIxuvB8SPjQKAMpx/Oc=","index.audio.position.worklet.js":"sha256-vjOYW8cWDWv5ZG8lnNhrJZzWewLMspfuXET4rIQye8g=","index.audio.worklet.js":"sha256-W0dqnJzmQsDuQlZDbRvDHZw4+GisoPmo4qV8GNLewqM=","index.icon.png":"sha256-4r7FEi2HAKSK5Tpk//LfUwU9JcJY9dwnC/LIMRt9ovk=","index.js":"sha256-mnQScChVvh9YAC6LPQjsdS6c7vTdZ61EIu3/K2pyHbQ=","index.pck":"sha256-ab95qeK4KBKFF/N8j2iqIV0Qb8QD7xdD6e+7DA+h4Fw=","index.png":"sha256-izbcvd2yN/ce6B69awx+ATyKiYOYQCJgBYp7EHXpEzA=","index.wasm":"sha256-NRFvaFQKxBrPfXHqRXrd7ZG16WCpzKPirMcpGOrwEnc="};
+const assetHashes = {"index.apple-touch-icon.png":"sha256-LqWK+xn55zaB/CYpuKtXTsI8pIxuvB8SPjQKAMpx/Oc=","index.audio.position.worklet.js":"sha256-vjOYW8cWDWv5ZG8lnNhrJZzWewLMspfuXET4rIQye8g=","index.audio.worklet.js":"sha256-W0dqnJzmQsDuQlZDbRvDHZw4+GisoPmo4qV8GNLewqM=","index.icon.png":"sha256-4r7FEi2HAKSK5Tpk//LfUwU9JcJY9dwnC/LIMRt9ovk=","index.js":"sha256-mnQScChVvh9YAC6LPQjsdS6c7vTdZ61EIu3/K2pyHbQ=","index.pck":"sha256-3qj0VW8lQxmlP6/KSuYZQISt6DNAeAQBP9dMa4MZNG0=","index.png":"sha256-izbcvd2yN/ce6B69awx+ATyKiYOYQCJgBYp7EHXpEzA=","index.wasm":"sha256-NRFvaFQKxBrPfXHqRXrd7ZG16WCpzKPirMcpGOrwEnc="};
 const nativeFetch = window.fetch.bind(window);
 const ownUrl = new URL(location.href);
 const sessionToken = Date.now().toString() + '-' + Math.random().toString(36).slice(2);
