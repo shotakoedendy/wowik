@@ -1,0 +1,40 @@
+name: Reconstruct Vovik 1.0.71 preview
+on:
+  push:
+    branches:
+      - transfer-vovik-1.0.71
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - name: Verify and stage only public game files
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=b21cd609a7df94e8e0df01f375c442577d6b5fb1
+          test "$(git rev-parse HEAD^)" = "$base"
+          printf '%s  %s\n' bacecdaaf0d182d97e8e627d5cf872231c741d70cdb5585a0c3161c9468c8726 index.pck | sha256sum -c
+          work="$RUNNER_TEMP/vovik-1071"
+          mkdir -p "$work"
+          cat transfer-1071/part-{0,1,2,3,4,5,6}.bin > "$work/patch.zst"
+          printf '%s  %s\n' dd3f634f09d7bbe9d70cfcc3cfb8b321e6d9dfe1bd71ac59d85dc87914e943f3 "$work/patch.zst" | sha256sum -c
+          dest=preview-1.0.71
+          mkdir "$dest"
+          cp .nojekyll index.apple-touch-icon.png index.audio.position.worklet.js index.audio.worklet.js index.icon.png index.js index.png index.wasm "$dest/"
+          cp transfer-1071/index.html "$dest/index.html"
+          zstd -q --long=27 -d --patch-from=index.pck "$work/patch.zst" -o "$dest/index.pck"
+          (cd "$dest"; sha256sum -c ../transfer-1071/game.sha256)
+          git reset --mixed "$base"
+          git add -- "$dest"
+          test "$(git diff --cached --name-only | wc -l)" -eq 10
+          test "$(git diff --cached --name-only | grep -vc '^preview-1\.0\.71/')" -eq 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish Vovik 1.0.71 TEST Web preview"
+          git push origin HEAD:refs/heads/ready-vovik-1.0.71
