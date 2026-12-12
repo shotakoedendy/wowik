@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>ВОВИК — Кассетам своё место!</title>
+<meta name="description" content="Хуторская головоломка: спасай кассеты, раскрывай секреты и собирай архив. Игра для клавиатуры в браузере.">
+<meta name="vovik-version" content="1.0.73">
+<meta name="vovik-records-url" content="">
+<meta name="vovik-build" content="79015731958ef264baba1b7efe1279f2db42d4c6f43aa7ebf0c266f9cc88d441">
+<meta name="vovik-loader" content="2">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102022;color:#eee;font:16px sans-serif}
+canvas{display:block;width:100%;height:100%;outline:none}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#102022}
+#loading img{width:100%;max-height:90vh;object-fit:contain}
+#status{position:absolute;bottom:3%;padding:8px 16px;background:#102022df;border-radius:5px;text-align:center;max-width:80%}
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<!-- VOVIK THIRD-PARTY NOTICES
+PixelFX hit spark adaptation: Copyright (c) 2026 Patch; Copyright (c) 2026 Hugo Duprez.
+https://github.com/yan513/pixelfx-godot/blob/main/godot/addons/pixelfx/fx/impacts/hit-spark.gd (blob 52f27a18c3cd9c275814e62bc526f3829f621189).
+Two-tone spark spray/light pop originally adapted from https://www.spritefusion.com/pixel-art-vfx/impact.
+Changes: offline Python atlas, palette, timing, grid and radial particles adapted to Vovik.
+CRT adaptation: Copyright (c) 2016 Henrique Lacreta Alves.
+https://github.com/henriquelalves/SimpleGodotCRTShader (shader blob d7ca24f4f366f7f24bd1c6a1a92a4a0e4cf83cfe).
+Changes: localized viewport shader, less curvature and bleed, explicit pause-safe clock.
+Water shader sine wave adaptation: Copyright (c) 2020-present GDQuest.
+https://github.com/gdquest-demos/godot-shaders (shader blob 4ec6c6081cd650a841ac6434888cf59bfcb31a1f).
+Changes: adapted to Vovik world-position flow and existing water texture; no GDQuest art included.
+
+MIT License (applies to the three code adaptations above)
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Weather FX Free by heyheythere - https://heyheythere.itch.io/weather-fx-free - CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/Spyridon-Pikoulas/godot-weather-fx-free
+Fog source blob 788e9a92d9bb615f3765b98ba1114ad06a7ba7a3, plus weather_common.gdshaderinc.
+Changes: two layers and two octaves, opacity and time controls integrated into Vovik's masked window.
+
+LPC Revised / Liberated Pixel Cup Revised — external art used in VOVIK 1.0.45.
+Upstream LPC Revised repository: https://github.com/ElizaWy/LPC
+Source snapshot supplied by game owner.
+Project README and local Terrain/Credits.txt and Objects/Furniture/Credits.txt identify these sheets as OGA-BY 3.0. License text: https://static.opengameart.org/OGA-BY-3.0.txt
+License information: https://opengameart.org/content/oga-by-30-faq
+
+winter_pine.png and bare_tree.png: Terrain/trees_winter.png and Terrain/trees_autumn.png.
+Artists: Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling). Original trees by Lanea Zimmerman; leafless tree and thick trunk by Eliza Wyatt; reconfigured/recolored by Eliza Wyatt.
+Source: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+Changes in VOVIK: cropped individual trees, transparent padding removed, fitted to existing visual footprint, tinted in game, decorative lighting overlays separate.
+
+christmas.png and christmas_delta.png: Objects/Furniture/Christmas Tree.png.
+Artists: Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling). Original tree by Lanea Zimmerman; recolors and animation by Eliza Wyatt.
+Source: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+Changes in VOVIK: cropped two original frames, extracted the ornament delta layer, assigned frame timing, fitted to existing visual footprint.
+
+grass.png: Terrain/plants_summer.png.
+Artists: Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling), Hyptosis. Local credits list original tropical bush, small tree, shrub and first tall grasses by Hyptosis; remaining plants by Eliza Wyatt; edited/recolored/animated by Eliza Wyatt.
+Source: https://opengameart.org/content/lots-of-free-2d-tiles-and-sprites-by-hyptosis
+Changes in VOVIK: crop three original tall grass phases, fixed canvas, set timing, fit to border decorations.
+
+All five derived textures above: OGA-BY 3.0. Original sheets remain in docs/art145/originals. No change to ownership of other VOVIK assets.
+
+VOVIK 1.0.47 additions (OGA-BY 3.0; license and upstream above).
+brick.png, panel.png: LPC Revised Structure/Structures/Brick House A.png and Paneled House A.png. Artists: Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling). Original assembled structures, some details hand-painted by Eliza Wyatt. VOVIK changes: transparent crop, second frame with warm window panes, night tint, aspect-preserving placement.
+Original sheets and editable masters: docs/art147. Local credits recorded in docs/art147/credits.txt.
+
+VOVIK 1.0.48 additions (OGA-BY 3.0; license and upstream above).
+bridge.png: LPC Revised Structure/Bridges/Wood Bridge A - Rails.png and Wood Bridge A - No Rails.png. Artists: Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling). Original by Lanea Zimmerman, reworked for tiling and recolored by Eliza Wyatt. Source: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles . VOVIK changes: horizontal deck and rail crops, extended repeating central section, low rail profile, fitted to the original three-cell crossing.
+reflection.png, ripple.png: FX/Water Reflections.png; splash.png: FX/Splash.png. Artist: Eliza Wyatt (DeathsDarling). VOVIK changes: original frames extracted into atlases, independent timing, opacity and placement. Original sheets and editable masters: docs/art148.
+
+VOVIK 1.0.49 additions (OGA-BY 3.0; license and upstream above).
+LPC Objects/Furniture/Dresser.png — Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling); dresser made by Eliza Wyatt from Lanea Zimmerman's cabinets. https://opengameart.org/content/lpc-modified-base-tiles . Changes: selected front view, muted colors, wood texture, fitted to room 2, original VCR and plant repositioned.
+LPC Objects/Wall Items/Lighting, Wall.png — Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling); top row original by Lanea Zimmerman, adjustments and recolors by Eliza Wyatt. https://opengameart.org/content/lpc-modified-base-tiles . Changes: cropped wall lamp, fitted to former lamp anchor in rooms 1–3.
+LPC Objects/Wall Items/Curtains.png — Lanea Zimmerman (Sharm), BlueCarrot16; expanded and recolored by Eliza Wyatt. https://opengameart.org/content/lpc-upholstery . Changes: selected tied curtains, fitted to window, adjusted glazing mask in rooms 1 and 3.
+Original sheets and editable masters: docs/art149. Original VOVIK CRT, console, room art and sofa retained.
+
+VOVIK 1.0.50 additions (OGA-BY 3.0; license and upstream above).
+LPC Objects/Wall Items/Paintings, Landscape.png — Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling). Original mountain landscape by Lanea Zimmerman, edited/recolored by Eliza Wyatt; Tree by River and Starry Docks by Eliza Wyatt. https://opengameart.org/content/lpc-interior-castle-tiles . Changes: cropped framed landscapes, scaled and composited into level 4 and endless interiors.
+LPC Objects/Small Items/Tools, Carpentry.png — BlueCarrot16, recolors by Eliza Wyatt. https://opengameart.org/content/lpc-woodshop . Changes: cropped toolboard and scaled to workshop wall. Reused LPC sconces and curtains from 1.0.49; endless window mask subtracts fabric occlusion.
+Original sheets and editable masters: docs/art150. Retained original VOVIK cassette cabinets, CRT, Dendy, computer, radio, cat and all other rooms.
+
+VOVIK 1.0.51 additions (OGA-BY 3.0; license and upstream above).
+LPC Revised / Objects/Furniture/Rugs/Diamond Rug, tiling.png — Eliza Wyatt (DeathsDarling). Cropped, tiled, muted and projected onto the floor of rooms 6–9. Original sheet in docs/art151/originals.
+Reused LPC Lighting, Wall and Paintings, Landscape (credits above) in rooms 6, 8, 9 and 10; cropped/scaled. Original festive artwork retained.
+
+VOVIK 1.0.60: existing LPC grass.png (Terrain/plants_summer.png; Lanea Zimmerman, Eliza Wyatt, Hyptosis; OGA-BY 3.0, credits above) reused as a cropped and scaled element in original garden_border.png and cat_bed.png compositions in assets/art162. Editable masters in docs/art162. All other elements are existing VOVIK plants or original ground art.
+
+VOVIK 1.0.61: assets/art163/houses.png adapts existing art147 Brick House A and Paneled House A (Lanea Zimmerman, Eliza Wyatt; OGA-BY 3.0, local credits in docs/art147/credits.txt). Aspect-preserving reduction, localized night palette/door variants; original sheets and masters retained; new editable masters in docs/art163. Other art163 elements are original VOVIK art.
+
+-->
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Ваш браузер не поддерживает Canvas.</canvas>
+<div id="loading"><img id="splash" alt="Вовик с коробками кассет"><div id="status" role="status">Скачиваем pilesos.bat...</div></div>
+<script>
+'use strict';
+
+const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":51685648,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const engineScriptUrl = 'index.js';
+const splashUrl = 'index.png';
+const canvas = document.getElementById('canvas');
+const loading = document.getElementById('loading');
+const status = document.getElementById('status');
+const splash = document.getElementById('splash');
+
+// Filled by package_web.py from the exact exported files. No extra manifest.
+const assetHashes = {"index.apple-touch-icon.png":"sha256-LqWK+xn55zaB/CYpuKtXTsI8pIxuvB8SPjQKAMpx/Oc=","index.audio.position.worklet.js":"sha256-vjOYW8cWDWv5ZG8lnNhrJZzWewLMspfuXET4rIQye8g=","index.audio.worklet.js":"sha256-W0dqnJzmQsDuQlZDbRvDHZw4+GisoPmo4qV8GNLewqM=","index.icon.png":"sha256-4r7FEi2HAKSK5Tpk//LfUwU9JcJY9dwnC/LIMRt9ovk=","index.js":"sha256-mnQScChVvh9YAC6LPQjsdS6c7vTdZ61EIu3/K2pyHbQ=","index.pck":"sha256-Ynzvo0wUAKdrARHfhheMN6MgdeHdMhxYMcqMnQWkXGM=","index.png":"sha256-izbcvd2yN/ce6B69awx+ATyKiYOYQCJgBYp7EHXpEzA=","index.wasm":"sha256-NRFvaFQKxBrPfXHqRXrd7ZG16WCpzKPirMcpGOrwEnc="};
+const nativeFetch = window.fetch.bind(window);
+const ownUrl = new URL(location.href);
+const sessionToken = Date.now().toString() + '-' + Math.random().toString(36).slice(2);
+function resourceUrl(path, token = sessionToken) {
+  const url = new URL(path, ownUrl);
+  url.searchParams.set('_vovik', token);
+  return url.href;
+}
+window.fetch = (input, init = {}) => {
+  const source = typeof input === 'string' ? input : (input instanceof URL ? input.href : input.url);
+  const url = new URL(source, ownUrl);
+  const name = url.pathname.split('/').pop();
+  if (url.origin === ownUrl.origin && /\.(?:pck|wasm)$/i.test(name)) {
+    const fresh = resourceUrl(url.href);
+    const request = typeof input === 'string' || input instanceof URL ? fresh : new Request(fresh, input);
+    const options = Object.assign({}, init, {cache: 'no-store'});
+    if (assetHashes[name]) options.integrity = assetHashes[name];
+    return nativeFetch(request, options);
+  }
+  return nativeFetch(input, init);
+};
+
+function freshNavigation(expected = '') {
+  const url = new URL('index.html', ownUrl);
+  url.search = ownUrl.search;
+  url.hash = ownUrl.hash;
+  url.searchParams.delete('_vovik_check');
+  url.searchParams.set('_vovik_reload', sessionToken);
+  if (expected) url.searchParams.set('_vovik_expected', expected);
+  else url.searchParams.delete('_vovik_expected');
+  location.replace(url.href);
+}
+// Registered before Godot: the canvas cannot consume the reload shortcut.
+window.addEventListener('keydown', event => {
+  if (event.key === 'F5' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'r')) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    freshNavigation();
+  }
+}, true);
+
+async function unregisterLegacyGodotWorker() {
+  if (!('serviceWorker' in navigator) || !navigator.serviceWorker.getRegistrations) return false;
+  try {
+    const base = new URL('.', ownUrl).href;
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    const results = await Promise.all(registrations.filter(reg => reg.scope.startsWith(base)).map(reg => reg.unregister()));
+    const controller = navigator.serviceWorker.controller;
+    // Unregistering does not detach an already controlled document: navigate once.
+    return results.some(Boolean) && controller && controller.scriptURL && controller.scriptURL.startsWith(base);
+  } catch (_) { return false; }
+}
+
+function pageMeta(html, name) {
+  const tag = html.match(new RegExp('<meta\\s+name=["\']' + name + '["\']\\s+content=["\']([^"\']+)["\']', 'i'));
+  return tag ? tag[1] : '';
+}
+function isOlder(incoming, current) {
+  const a = incoming.match(/^(\d+)\.(\d+)\.(\d+)/);
+  const b = current.match(/^(\d+)\.(\d+)\.(\d+)/);
+  if (!a || !b) return true;
+  for (let i = 1; i <= 3; i++) {
+    if (+a[i] !== +b[i]) return +a[i] < +b[i];
+  }
+  return false;
+}
+async function currentRelease() {
+  const version = document.querySelector('meta[name="vovik-version"]').content;
+  const build = document.querySelector('meta[name="vovik-build"]').content;
+  try {
+    const url = new URL('index.html', ownUrl);
+    url.searchParams.set('_vovik_check', sessionToken);
+    const response = await nativeFetch(url.href, {cache: 'no-store', signal: AbortSignal.timeout(4000)});
+    if (response.ok) {
+      const html = await response.text();
+      const incoming = pageMeta(html, 'vovik-build');
+      const incomingVersion = pageMeta(html, 'vovik-version');
+      if (/^[a-f0-9]{64}$/.test(incoming) && html.includes('const config = ') && !isOlder(incomingVersion, version) && incoming !== build) {
+        if (ownUrl.searchParams.get('_vovik_expected') === incoming) {
+          throw new Error('Обновление ещё публикуется. Откройте игру немного позже.');
+        }
+        freshNavigation(incoming);
+        return null;
+      }
+    }
+  } catch (error) {
+    // Network/404/timeout must not strand a valid standalone export.
+    // A repeated inconsistent deployment must never create a redirect loop.
+    if (String(error.message).includes('Обновление ещё публикуется')) throw error;
+  }
+  window.__vovikFreshPage = true;
+  return version + '-' + build + '-' + sessionToken;
+}
+
+function loadEngineScript(token) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = resourceUrl(engineScriptUrl, token);
+    if (assetHashes[engineScriptUrl]) { script.integrity = assetHashes[engineScriptUrl]; script.crossOrigin = 'anonymous'; }
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Не удалось загрузить Web-движок Godot'));
+    document.head.appendChild(script);
+  });
+}
+
+async function boot() {
+  const controlled = await unregisterLegacyGodotWorker();
+  if (controlled && !ownUrl.searchParams.has('_vovik_sw')) {
+    ownUrl.searchParams.set('_vovik_sw', '1'); freshNavigation(); return;
+  }
+  const token = await currentRelease();
+  if (!token) return;
+  splash.src = resourceUrl(splashUrl, token);
+  await loadEngineScript(token);
+
+  const engine = new Engine(config);
+  await engine.startGame({
+    canvas,
+    canvasResizePolicy: 2,
+    onProgress: (current, total) => {
+      status.textContent = total > 0
+        ? 'Скачиваем pilesos.bat... ' + Math.round(current / total * 100) + '%'
+        : 'Скачиваем pilesos.bat...';
+    }
+  });
+
+  loading.style.display = 'none';
+  canvas.focus();
+}
+
+boot().catch(error => {
+  status.textContent = 'Не удалось загрузить игру. ' + String(error.message || error);
+});
+
+canvas.addEventListener('pointerdown', () => canvas.focus());
+</script>
+</body>
+</html>
+

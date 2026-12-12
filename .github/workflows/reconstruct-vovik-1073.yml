@@ -1,0 +1,36 @@
+name: Reconstruct Vovik 1.0.73 Web
+on:
+  push:
+    branches:
+      - transfer-vovik-1.0.73
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - name: Reconstruct and verify the Web output
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=b1bdb0acb72059d037b27ca163c240b8e56244db
+          test "$(git rev-parse HEAD^)" = "$base"
+          printf '%s  %s\n' 5b0201a19ece3db94aa7708ce002e440c039fbb2741852df4e7bcbac5cff3bbc index.pck | sha256sum -c
+          printf '%s  %s\n' 9eb9e210303faf195a2bc67ebfd6fb2b667f2062f53db3deb1fcaacb94196d9a transfer-1073/patch.bin | sha256sum -c
+          work="$RUNNER_TEMP/vovik-1073"
+          mkdir -p "$work"
+          zstd -q --long=27 -d --patch-from=index.pck transfer-1073/patch.bin -o "$work/index.pck"
+          cp "$work/index.pck" index.pck
+          cp transfer-1073/index.html index.html
+          sha256sum -c transfer-1073/game.sha256
+          git reset --mixed "$base"
+          git add -- index.html index.pck
+          test "$(git diff --cached --name-only)" = "$(printf 'index.html\nindex.pck')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish Vovik 1.0.73 Web with cleaner leaderboard labels"
+          git push origin HEAD:refs/heads/ready-vovik-1.0.73
