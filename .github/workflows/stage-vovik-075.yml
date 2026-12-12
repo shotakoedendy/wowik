@@ -1,0 +1,29 @@
+name: Stage compiled Vovik 1.0.75
+on:
+  push:
+    branches: [transport-vovik-1.0.75]
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - run: |
+          set -euo pipefail
+          cp index.pck.patch "$RUNNER_TEMP/"
+          cp index.next.html "$RUNNER_TEMP/"
+          git reset --hard ab9ae2e1c664b8adf6a2718c6330705528c4e5f2
+          echo '43bc2e52cca5996f7a742cfddaa65bebff17dfab68702dc064b4cc5b2abd9de6  index.pck' | sha256sum -c
+          zstd -d --long=27 --patch-from=index.pck "$RUNNER_TEMP/index.pck.patch" -o "$RUNNER_TEMP/new.pck"
+          mv "$RUNNER_TEMP/new.pck" index.pck
+          mv "$RUNNER_TEMP/index.next.html" index.html
+          echo 'b072eac4c490d1dfe00464eafb3899e079a459fd2b3334e36ae7807b2ec71bf6  index.pck' | sha256sum -c
+          echo 'ea88b3d689de16da2790edc0f6c9b40fd0e51a45f21e1f244e259be83e9902e8  index.html' | sha256sum -c
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html index.pck
+          git commit -m "Publish Vovik 1.0.75 with shared Match 3 records"
+          git push origin HEAD:refs/heads/ready-vovik-1.0.75
