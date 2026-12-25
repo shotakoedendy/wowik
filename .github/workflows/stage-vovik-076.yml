@@ -1,0 +1,31 @@
+name: Stage compiled Vovik 1.0.76
+on:
+  push:
+    branches: [transport-vovik-1.0.76]
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - run: |
+          set -euo pipefail
+          echo '9176e3840b48409da29aaa9ad3860b75417f03f9d3edec0c8f7a253e97996df8  index.pck.patch' | sha256sum -c
+          cp index.pck.patch "$RUNNER_TEMP/"
+          cp index.next.html "$RUNNER_TEMP/"
+          git reset --hard 656fef8ef01b9d04241e0b8f8ce2eadb5b621ba7
+          echo 'b072eac4c490d1dfe00464eafb3899e079a459fd2b3334e36ae7807b2ec71bf6  index.pck' | sha256sum -c
+          zstd -d --long=27 --patch-from=index.pck "$RUNNER_TEMP/index.pck.patch" -o "$RUNNER_TEMP/new.pck"
+          mv "$RUNNER_TEMP/new.pck" index.pck
+          mv "$RUNNER_TEMP/index.next.html" index.html
+          echo '9de72e96e67f546169e15031acb9eaf7ccd46f3cf60d16bfbbde730f87783b65  index.pck' | sha256sum -c
+          echo 'cfe1cbf66dfbd88c411d401d9ea8367c303dfabe7db91764cfa433e30a1b6369  index.html' | sha256sum -c
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html index.pck
+          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = 'index.html index.pck '
+          git commit -m "Publish Vovik 1.0.76 with endless infection"
+          git push origin HEAD:refs/heads/ready-vovik-1.0.76
